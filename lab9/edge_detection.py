@@ -24,7 +24,12 @@ def main():
         default_image = default_image.with_suffix(".jpg")
     parser.add_argument("image", nargs="?", type=Path, default=default_image)
     parser.add_argument("--preview", action="store_true", help="Open the single-image OpenCV window first")
+    parser.add_argument("--canny", nargs=2, type=int, default=(100, 200),
+                        metavar=("LOW", "HIGH"), help="Canny thresholds (default: 100 200)")
     args = parser.parse_args()
+    low, high = args.canny
+    if not 0 <= low < high:
+        parser.error("Canny thresholds must satisfy 0 <= LOW < HIGH.")
 
     original = cv2.imread(str(args.image))
     if original is None:
@@ -65,6 +70,8 @@ def main():
         1, 2,
     )
     plot_images("Combined Sobel edges", [("Sum of absolute derivatives", sobel_sum)], 1, 1)
+    canny = cv2.Canny(edge_input, low, high)
+    plot_images("Canny edge detection", [(f"Thresholds {low} and {high}", canny)], 1, 1)
     plt.show()
 
 
