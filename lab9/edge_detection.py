@@ -17,6 +17,29 @@ def plot_images(title, images, rows, columns):
     plt.tight_layout()
 
 
+def threshold_sobel(sobel_sum, threshold):
+    binary_edges = np.zeros(sobel_sum.shape, dtype=np.uint8)
+    rows, columns = sobel_sum.shape
+    for row in range(rows):
+        for column in range(columns):
+            if sobel_sum[row, column] >= threshold:
+                binary_edges[row, column] = 1
+    return binary_edges
+
+
+def manual_edges(gray):
+    rows, columns = gray.shape
+    edges = np.zeros(gray.shape, dtype=np.uint16)
+    for row in range(rows):
+        for column in range(columns):
+            pixel = int(gray[row, column])
+            if column + 1 < columns:
+                edges[row, column] += abs(int(gray[row, column + 1]) - pixel)
+            if row + 1 < rows:
+                edges[row, column] += abs(int(gray[row + 1, column]) - pixel)
+    return edges
+
+
 def main():
     parser = argparse.ArgumentParser(description="Lab 9: Edge Detection with OpenCV")
     default_image = Path(__file__).with_name("ATU.jpeg")
@@ -72,6 +95,16 @@ def main():
     plot_images("Combined Sobel edges", [("Sum of absolute derivatives", sobel_sum)], 1, 1)
     canny = cv2.Canny(edge_input, low, high)
     plot_images("Canny edge detection", [(f"Thresholds {low} and {high}", canny)], 1, 1)
+    plot_images(
+        "Thresholded Sobel edges",
+        [(f"Threshold {value}", threshold_sobel(sobel_sum, value)) for value in (500, 1500, 3000)],
+        1, 3,
+    )
+    plot_images(
+        "Manual first derivative",
+        [("Sum of neighbouring pixel differences", manual_edges(edge_input))],
+        1, 1,
+    )
     plt.show()
 
 
