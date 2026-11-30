@@ -17,7 +17,17 @@ def show_results(image_path, original):
         img_harris[response > threshold * response.max()] = (0, 0, 255)
         images.append((f"Harris ({threshold:.2f})", img_harris))
 
-    _, axes = plt.subplots(2, 3, num=f"{image_path.name}: feature detection")
+    for max_corners in (25, 50, 100):
+        corners = cv2.goodFeaturesToTrack(gray, max_corners, 0.01, 10)
+        img_shi_tomasi = original.copy()
+        if corners is not None:
+            corners = corners.astype(np.int32)
+            for corner in corners:
+                x, y = corner.ravel()
+                cv2.circle(img_shi_tomasi, (int(x), int(y)), 10, (0, 255, 0), -1)
+        images.append((f"Shi–Tomasi (max {max_corners})", img_shi_tomasi))
+
+    _, axes = plt.subplots(3, 3, num=f"{image_path.name}: feature detection")
     for axis in axes.flat:
         axis.axis("off")
     for axis, (label, image) in zip(axes.flat, images):
