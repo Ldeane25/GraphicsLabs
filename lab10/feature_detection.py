@@ -27,7 +27,12 @@ def show_results(image_path, original):
                 cv2.circle(img_shi_tomasi, (int(x), int(y)), 10, (0, 255, 0), -1)
         images.append((f"Shi–Tomasi (max {max_corners})", img_shi_tomasi))
 
-    _, axes = plt.subplots(3, 3, num=f"{image_path.name}: feature detection")
+    orb = cv2.ORB_create()
+    keypoints, _ = orb.detectAndCompute(gray, None)
+    img_orb = cv2.drawKeypoints(original, keypoints, None, color=(255, 0, 0))
+    images.append((f"ORB ({len(keypoints)} keypoints)", img_orb))
+
+    figure, axes = plt.subplots(3, 3, figsize=(12, 8), num=f"{image_path}: feature detection")
     for axis in axes.flat:
         axis.axis("off")
     for axis, (label, image) in zip(axes.flat, images):
@@ -35,7 +40,7 @@ def show_results(image_path, original):
             image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         axis.imshow(image, cmap="gray")
         axis.set_title(label)
-    plt.show()
+    figure.tight_layout()
 
 
 def main():
@@ -47,6 +52,7 @@ def main():
         if original is None:
             parser.error(f"Could not open image: {path}")
         show_results(path, original)
+    plt.show()
 
 
 if __name__ == "__main__":
