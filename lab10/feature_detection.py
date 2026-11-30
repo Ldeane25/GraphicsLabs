@@ -10,13 +10,21 @@ def show_results(image_path, original):
     gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
     images = [("Original", original), ("Grayscale", gray)]
 
-    _, axes = plt.subplots(1, 2, num=f"{image_path.name}: grayscale")
-    for axis, (label, image) in zip(axes, images):
+    response = cv2.cornerHarris(gray, 2, 3, 0.04)
+    response = cv2.dilate(response, None)
+    for threshold in (0.01, 0.05, 0.10):
+        img_harris = original.copy()
+        img_harris[response > threshold * response.max()] = (0, 0, 255)
+        images.append((f"Harris ({threshold:.2f})", img_harris))
+
+    _, axes = plt.subplots(2, 3, num=f"{image_path.name}: feature detection")
+    for axis in axes.flat:
+        axis.axis("off")
+    for axis, (label, image) in zip(axes.flat, images):
         if image.ndim == 3:
             image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         axis.imshow(image, cmap="gray")
         axis.set_title(label)
-        axis.axis("off")
     plt.show()
 
 
