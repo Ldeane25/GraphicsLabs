@@ -1,0 +1,44 @@
+import argparse
+from pathlib import Path
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+
+def plot_images(title, images, rows, columns):
+    plt.figure(figsize=(5 * columns, 3 * rows))
+    plt.suptitle(title)
+    for position, (label, image) in enumerate(images, start=1):
+        plt.subplot(rows, columns, position)
+        plt.imshow(image, cmap="gray")
+        plt.title(label)
+        plt.axis("off")
+    plt.tight_layout()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Lab 9: Edge Detection with OpenCV")
+    default_image = Path(__file__).with_name("ATU.jpeg")
+    if not default_image.is_file() and default_image.with_suffix(".jpg").is_file():
+        default_image = default_image.with_suffix(".jpg")
+    parser.add_argument("image", nargs="?", type=Path, default=default_image)
+    args = parser.parse_args()
+
+    original = cv2.imread(str(args.image))
+    if original is None:
+        parser.error(f"Could not open {args.image}. Add the Moodle image or pass an image path.")
+
+    if args.image == default_image:
+        cv2.imshow("Original image", original)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
+    rgb = cv2.cvtColor(original, cv2.COLOR_BGR2RGB)
+    gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
+    plot_images("Grayscale conversion", [("Original", rgb), ("Grayscale", gray)], 2, 1)
+    plt.show()
+
+
+if __name__ == "__main__":
+    main()
