@@ -23,13 +23,14 @@ def main():
     if not default_image.is_file() and default_image.with_suffix(".jpg").is_file():
         default_image = default_image.with_suffix(".jpg")
     parser.add_argument("image", nargs="?", type=Path, default=default_image)
+    parser.add_argument("--preview", action="store_true", help="Open the single-image OpenCV window first")
     args = parser.parse_args()
 
     original = cv2.imread(str(args.image))
     if original is None:
         parser.error(f"Could not open {args.image}. Add the Moodle image or pass an image path.")
 
-    if args.image == default_image:
+    if args.preview:
         cv2.imshow("Original image", original)
         cv2.waitKey(0)
         cv2.destroyAllWindows()
@@ -37,6 +38,20 @@ def main():
     rgb = cv2.cvtColor(original, cv2.COLOR_BGR2RGB)
     gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
     plot_images("Grayscale conversion", [("Original", rgb), ("Grayscale", gray)], 2, 1)
+    blurred = {}
+    for size in (3, 5, 9, 13):
+        blurred[size] = cv2.GaussianBlur(gray, (size, size), 0)
+
+    plot_images(
+        "Gaussian blur comparison",
+        [("Original", rgb), ("Grayscale", gray), ("3 x 3", blurred[3]), ("13 x 13", blurred[13])],
+        2, 2,
+    )
+    plot_images(
+        "Gaussian kernel trials",
+        [(f"{size} x {size}", image) for size, image in blurred.items()],
+        2, 2,
+    )
     plt.show()
 
 
