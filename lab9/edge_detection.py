@@ -52,6 +52,19 @@ def main():
         [(f"{size} x {size}", image) for size, image in blurred.items()],
         2, 2,
     )
+    edge_input = blurred[5]
+    sobel_x = cv2.Sobel(edge_input, cv2.CV_64F, 1, 0, ksize=5)
+    sobel_y = cv2.Sobel(edge_input, cv2.CV_64F, 0, 1, ksize=5)
+    # Take absolute values so both light-to-dark and dark-to-light edges contribute.
+    sobel_sum = np.abs(sobel_x) + np.abs(sobel_y)
+
+    plot_images(
+        "Sobel derivatives",
+        [("X derivative (vertical edges)", np.abs(sobel_x)),
+         ("Y derivative (horizontal edges)", np.abs(sobel_y))],
+        1, 2,
+    )
+    plot_images("Combined Sobel edges", [("Sum of absolute derivatives", sobel_sum)], 1, 1)
     plt.show()
 
 
